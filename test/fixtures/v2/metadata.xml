@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fictional plant-maintenance service written for the test suite. Not taken from any real system. -->
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx"
+  xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata"
+  xmlns:sap="http://www.sap.com/Protocols/SAPData">
+  <edmx:DataServices m:DataServiceVersion="2.0">
+    <Schema Namespace="DEMO_MAINT_SRV" xml:lang="en" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+      <EntityType Name="Plant" sap:label="Plant">
+        <Key><PropertyRef Name="PlantId"/></Key>
+        <Property Name="PlantId" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Plant"/>
+        <Property Name="Name" Type="Edm.String" MaxLength="30" sap:label="Plant Name"/>
+        <Property Name="Address" Type="DEMO_MAINT_SRV.Address"/>
+        <NavigationProperty Name="Equipments" Relationship="DEMO_MAINT_SRV.Plant_Equipments" FromRole="FromRole_Plant" ToRole="ToRole_Equipment"/>
+      </EntityType>
+      <EntityType Name="Equipment" sap:label="Equipment">
+        <Key><PropertyRef Name="EquipmentId"/></Key>
+        <Property Name="EquipmentId" Type="Edm.String" Nullable="false" MaxLength="18" sap:label="Equipment"/>
+        <Property Name="PlantId" Type="Edm.String" MaxLength="4" sap:label="Plant"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="40" sap:label="Description"/>
+        <Property Name="InstalledOn" Type="Edm.DateTime" Precision="0" sap:label="Installation Date"/>
+        <Property Name="Weight" Type="Edm.Decimal" Precision="13" Scale="3" sap:label="Weight"/>
+        <Property Name="Status" Type="Edm.String" MaxLength="4" sap:label="Status"/>
+        <Property Name="InternalNote" Type="Edm.String" MaxLength="255" sap:filterable="false" sap:sortable="false"/>
+        <NavigationProperty Name="Plant" Relationship="DEMO_MAINT_SRV.Plant_Equipments" FromRole="ToRole_Equipment" ToRole="FromRole_Plant"/>
+        <NavigationProperty Name="Orders" Relationship="DEMO_MAINT_SRV.Equipment_Orders" FromRole="FromRole_Equipment" ToRole="ToRole_Order"/>
+      </EntityType>
+      <EntityType Name="MaintenanceOrder" sap:label="Maintenance Order">
+        <Key><PropertyRef Name="OrderId"/></Key>
+        <Property Name="OrderId" Type="Edm.String" Nullable="false" MaxLength="12" sap:label="Order" sap:creatable="false" sap:updatable="false"/>
+        <Property Name="EquipmentId" Type="Edm.String" MaxLength="18" sap:label="Equipment"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="40" sap:label="Description"/>
+        <Property Name="Priority" Type="Edm.Byte" sap:label="Priority"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" sap:label="Created At" sap:updatable="false"/>
+        <Property Name="PlannedCost" Type="Edm.Decimal" Precision="15" Scale="2" sap:label="Planned Cost"/>
+        <Property Name="Currency" Type="Edm.String" MaxLength="5" sap:label="Currency"/>
+        <NavigationProperty Name="Equipment" Relationship="DEMO_MAINT_SRV.Equipment_Orders" FromRole="ToRole_Order" ToRole="FromRole_Equipment"/>
+        <NavigationProperty Name="Operations" Relationship="DEMO_MAINT_SRV.Order_Operations" FromRole="FromRole_Order" ToRole="ToRole_Operation"/>
+      </EntityType>
+      <EntityType Name="OrderOperation" sap:label="Order Operation">
+        <Key><PropertyRef Name="OrderId"/><PropertyRef Name="OperationNo"/></Key>
+        <Property Name="OrderId" Type="Edm.String" Nullable="false" MaxLength="12"/>
+        <Property Name="OperationNo" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="Text" Type="Edm.String" MaxLength="40"/>
+        <Property Name="WorkHours" Type="Edm.Decimal" Precision="7" Scale="1"/>
+      </EntityType>
+      <EntityType Name="Notification" sap:label="Notification">
+        <Key><PropertyRef Name="NotificationUuid"/></Key>
+        <Property Name="NotificationUuid" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="Text" Type="Edm.String" MaxLength="80"/>
+        <Property Name="ReportedAt" Type="Edm.DateTime"/>
+      </EntityType>
+      <ComplexType Name="Address">
+        <Property Name="Street" Type="Edm.String" MaxLength="60"/>
+        <Property Name="City" Type="Edm.String" MaxLength="40"/>
+        <Property Name="Country" Type="Edm.String" MaxLength="3"/>
+      </ComplexType>
+      <Association Name="Plant_Equipments">
+        <End Type="DEMO_MAINT_SRV.Plant" Multiplicity="1" Role="FromRole_Plant"/>
+        <End Type="DEMO_MAINT_SRV.Equipment" Multiplicity="*" Role="ToRole_Equipment"/>
+      </Association>
+      <Association Name="Equipment_Orders">
+        <End Type="DEMO_MAINT_SRV.Equipment" Multiplicity="1" Role="FromRole_Equipment"/>
+        <End Type="DEMO_MAINT_SRV.MaintenanceOrder" Multiplicity="*" Role="ToRole_Order"/>
+      </Association>
+      <Association Name="Order_Operations">
+        <End Type="DEMO_MAINT_SRV.MaintenanceOrder" Multiplicity="1" Role="FromRole_Order"/>
+        <End Type="DEMO_MAINT_SRV.OrderOperation" Multiplicity="*" Role="ToRole_Operation"/>
+      </Association>
+      <EntityContainer Name="DEMO_MAINT_SRV_Entities" m:IsDefaultEntityContainer="true">
+        <EntitySet Name="Plants" EntityType="DEMO_MAINT_SRV.Plant" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:label="Plants"/>
+        <EntitySet Name="Equipments" EntityType="DEMO_MAINT_SRV.Equipment" sap:label="Equipment"/>
+        <EntitySet Name="MaintenanceOrders" EntityType="DEMO_MAINT_SRV.MaintenanceOrder" sap:label="Maintenance Orders"/>
+        <EntitySet Name="OrderOperations" EntityType="DEMO_MAINT_SRV.OrderOperation"/>
+        <EntitySet Name="Notifications" EntityType="DEMO_MAINT_SRV.Notification"/>
+        <AssociationSet Name="Plant_Equipments_Set" Association="DEMO_MAINT_SRV.Plant_Equipments">
+          <End EntitySet="Plants" Role="FromRole_Plant"/>
+          <End EntitySet="Equipments" Role="ToRole_Equipment"/>
+        </AssociationSet>
+        <AssociationSet Name="Equipment_Orders_Set" Association="DEMO_MAINT_SRV.Equipment_Orders">
+          <End EntitySet="Equipments" Role="FromRole_Equipment"/>
+          <End EntitySet="MaintenanceOrders" Role="ToRole_Order"/>
+        </AssociationSet>
+        <AssociationSet Name="Order_Operations_Set" Association="DEMO_MAINT_SRV.Order_Operations">
+          <End EntitySet="MaintenanceOrders" Role="FromRole_Order"/>
+          <End EntitySet="OrderOperations" Role="ToRole_Operation"/>
+        </AssociationSet>
+      </EntityContainer>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
