@@ -27,7 +27,7 @@ There are several OData MCP servers already (see [Alternatives](#alternatives)).
 Requirements: Node.js 20 or later.
 
 ```bash
-git clone https://github.com/<your-account>/mcp-sap-odata.git
+git clone https://github.com/ruthkb/mcp-sap-odata.git
 cd mcp-sap-odata
 npm ci
 npm run build
